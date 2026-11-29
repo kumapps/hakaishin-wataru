@@ -18,7 +18,7 @@ let html = await fs.readFile(new URL("../index.html", import.meta.url), "utf8");
 html = html.replace(
   '<script type="module" src="/src/main.ts"></script>',
   `<script type="module">
-import '/src/style.css';import '/src/art.css';import '/src/practice-page.css';
+import '/src/style.css';import '/src/art.css';import '/src/practice-page.css';import '/src/spell.css';
 import {Battle} from '/src/battle.ts';import {fresh,save,load} from '/src/state.ts';import {journey} from '/src/journey.ts';import {seal,release,attributes,ensureParty} from '/src/seals.ts';import {battleSpriteBounds} from '/src/sprite-geometry.ts';
 window.api={Battle,fresh,save,load,journey,seal,release,attributes,ensureParty,battleSpriteBounds};
 for(const id of ['title-screen','resume-screen','controls','panel'])document.getElementById(id).hidden=true;
@@ -63,6 +63,36 @@ await test("command panel uses paper with visible enabled and disabled states", 
   assert.ok(await commands.getByText("戻る").isVisible());
   await commands.getByText("戻る").click();
   assert.ok(await commands.getByText("漢字の書").isVisible());
+  await ev(() => { make(); });
+});
+
+await test("spell cards scroll independently of the visible return control", async () => {
+  await ev(async () => {
+    make();
+    const { default: data } = await import("/src/tutorial-data.json");
+    api.journey(b.state).spells = data.spells.map(spell => spell.id);
+    b.ready(b.sister);
+  });
+  await page.locator("#battle-commands").getByText("まほう").click();
+  const list = page.locator(".battle-spell-scroll");
+  const back = page.locator(".battle-spell-footer button");
+  const firstCard = list.locator(".spell-card").first();
+  assert.match(await firstCard.evaluate(e => getComputedStyle(e).borderImageSource), /action\.webp/);
+  assert.ok(await list.evaluate(e => e.scrollHeight > e.clientHeight));
+  assert.ok(await list.evaluate(e => e.scrollWidth <= e.clientWidth));
+  const before = await back.boundingBox();
+  await list.evaluate(e => { e.scrollTop = e.scrollHeight; });
+  assert.deepEqual(await back.boundingBox(), before);
+  const panel = await page.locator("#battle-ui").boundingBox();
+  assert.ok(before.y + before.height < panel.y + panel.height);
+  await list.evaluate(e => { e.scrollTop = 0; });
+  await capture("spell-selection");
+  await back.click();
+  await page.locator("#battle-commands").getByText("まほう").click();
+  const enabled = list.locator(".spell-card:enabled").first();
+  await enabled.tap();
+  assert.equal(await ev(() => b.command), "magic");
+  assert.ok(await page.locator("#quiz-panel").isVisible());
   await ev(() => { make(); });
 });
 
