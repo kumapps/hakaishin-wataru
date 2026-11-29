@@ -20,6 +20,7 @@ export class TraceLesson {
   $('#battle-label').textContent=this.label;$('#quiz-progress').textContent=this.settings.support==='none'?'書く練習':this.settings.support==='partial'?'一部なぞり':'なぞり練習';$('#quiz-time').textContent=this.configurable?'':'時間制限なし';
   $('#quiz-prompt').textContent=this.question.prompt;$('#quiz-feedback').textContent='';
   $('#battle-ui').classList.toggle('practice-page',this.configurable);
+  $('#battle-ui').classList.toggle('kanji-trial',this.label==='漢字の札');
   if(this.configurable){if(!this.practiceOverview){this.practiceOverview=document.createElement('div');this.practiceOverview.className='practice-overview';this.practiceAnswer=document.createElement('div');this.practiceAnswer.className='practice-answer';this.practiceAnswer.setAttribute('aria-live','polite');const prompt=$('#quiz-prompt');prompt.before(this.practiceOverview);this.practiceOverview.append(this.practiceAnswer,prompt);}this.practiceAnswer!.textContent='';}
   $('#answer-options').hidden=true;$('#answer-options').replaceChildren();$('#answer-cells').hidden=false;$('#ink-actions').hidden=false;$('#quiz-end-actions').replaceChildren();$('#recovery-end-actions')?.remove();
   const characters=this.question.characters??[this.question.answer];
@@ -69,6 +70,6 @@ export class TraceLesson {
   else{submit.textContent='もう一度';submit.onclick=guarded(()=>this.show(false));cancel.disabled=false;cancel.onclick=guarded(this.hooks.back);}
  }
  tick(dt:number){if(this.disposed||this.paused||!this.hooks.active()||this.settingsOpen)return;for(const c of this.cells)c.tick(dt);if(this.autoRemaining>0){this.autoRemaining=Math.max(0,this.autoRemaining-dt);if(this.autoRemaining===0)this.hooks.success();}}
- dispose(){this.disposed=true;this.generation++;this.clear();this.overlay?.remove();this.settingsButton?.remove();this.overlay=null;this.settingsButton=null;if(this.practiceOverview){this.practiceOverview.before($('#quiz-prompt'));this.practiceOverview.remove();this.practiceOverview=null;this.practiceAnswer=null;}$('#battle-ui').classList.remove('practice-page');$('#quiz-panel').classList.remove('trace-lesson');$('#ink-submit').classList.remove('guide-ready');$('#ink-submit').textContent='回答';$('#recovery-end-actions')?.remove();$('#battle-ui').hidden=true;$('#battle-ui').inert=false;}
+ dispose(){this.disposed=true;this.generation++;this.clear();this.overlay?.remove();this.settingsButton?.remove();this.overlay=null;this.settingsButton=null;if(this.practiceOverview){this.practiceOverview.before($('#quiz-prompt'));this.practiceOverview.remove();this.practiceOverview=null;this.practiceAnswer=null;}$('#battle-ui').classList.remove('practice-page','kanji-trial');$('#quiz-panel').classList.remove('trace-lesson');$('#ink-submit').classList.remove('guide-ready');$('#ink-submit').textContent='回答';$('#recovery-end-actions')?.remove();$('#battle-ui').hidden=true;$('#battle-ui').inert=false;}
  snapshot(){return {question:this.question,processing:this.processing,finished:this.finished,settings:this.settings,masks:this.masks};}
 }
