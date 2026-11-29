@@ -1,0 +1,64 @@
+/* Shared artwork and colors. Screen CSS owns dimensions and placement. */
+#app {
+  --wafu-paper: url("./assets/battle-answer/paper.webp");
+  --wafu-band: url("./assets/battle-answer/action-band.webp");
+  --wafu-ink-left: url("./assets/battle-answer/ink-edge-left.webp");
+  --wafu-ink-right: url("./assets/battle-answer/ink-edge-right.webp");
+  --wafu-button-frame: url("./assets/battle-answer/action.webp");
+  --wafu-paper-color: #f2eadb;
+  --wafu-face: #fff5df;
+  --wafu-text: #142b42;
+  --wafu-cream: #fff0ce;
+  --wafu-navy: #223b54;
+  --wafu-disabled-face: #e5e1d7;
+  --wafu-disabled-text: #56606a;
+  --wafu-pressed: #dec899;
+  --wafu-focus: #267585;
+  --wafu-shadow: 0 3px 7px #10233155;
+  --wafu-font: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --wafu-button-height: 74px;
+  --wafu-button-gap: 14px;
+  --wafu-button-inset: 64px;
+}
+
+#app #menu-open.wafu-button,
+#app #panel-actions .wafu-button,
+#app #panel.explore-spells .spell-card {
+  background: var(--wafu-face);
+  border: 8px solid var(--wafu-navy);
+  border-image: var(--wafu-button-frame) 32 49 / 8px / 0 stretch;
+  color: var(--wafu-text);
+  font-family: var(--wafu-font);
+  text-shadow: none;
+  box-shadow: var(--wafu-shadow);
+}
+
+#app #menu-open.wafu-primary {
+  background: var(--wafu-navy);
+  color: var(--wafu-cream);
+}
+
+#app #menu-open.wafu-button:disabled,
+#app #panel-actions .wafu-button:disabled,
+#app #panel.explore-spells .spell-card:disabled {
+  background: var(--wafu-disabled-face);
+  color: var(--wafu-disabled-text);
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+}
+
+#app #menu-open.wafu-button:enabled:active,
+#app #panel-actions .wafu-button:enabled:active,
+#app #panel.explore-spells .spell-card:enabled:active {
+  background: var(--wafu-pressed);
+  color: var(--wafu-text);
+  box-shadow: inset 0 3px 6px #342b2766;
+}
+
+#app #menu-open.wafu-button:focus-visible,
+#app #panel-actions .wafu-button:focus-visible,
+#app #panel.explore-spells .spell-card:focus-visible {
+  outline: 4px solid var(--wafu-focus);
+  outline-offset: 2px;
+}
