@@ -17,6 +17,7 @@ import {fitChoices} from './quiz-ui';
 import {Recovery} from './recovery';import questionData from './questions-data.json';import {ensureParty,maximum,seal,renderAttributes,renderJiryoku,attributes,loadSealDebug,saveSealDebug,defaultSealDebug,type PersonId,type Attribute} from './seals';import Phaser from 'phaser';import {Battle} from './battle';import './style.css';import {fresh,load,save,STORAGE_KEY,defaultMotion,type Progress} from './state';import {Movement} from './movement';import {installStick} from './stick';import {ExplorationScene} from './scene';import {area,objects,near,tiles,type Point} from './map';
 import './book.css';
 import './art.css';
+import './exploration-ui.css';
 import './practice-page.css';
 import {practicePrompt} from './practice-prompt';
 import {sound} from './audio';
@@ -36,7 +37,7 @@ function clearInput(){keys.clear();stopStick();movement.stop();}
 function clearMessage(){pickup.cancel();clearTimeout(messageTimer);clearInterval(typeTimer);notificationRemaining=0;typing=false;el('#message').hidden=true;}
 function notify(text:string,hold=false){if(mode==='dialog'||paused)return;clearMessage();if(mode==='menu'){let status=el('#panel').querySelector<HTMLElement>('.page-status');if(!status){status=document.createElement('p');status.className='page-status';status.setAttribute('role','status');el('#panel-actions').before(status);}status.textContent=text;if(!hold)notificationRemaining=2.7;return;}el('#message').hidden=false;el('#message-name').textContent='';el('#message-text').textContent=text;el('#message-actions').replaceChildren();if(!hold)notificationRemaining=2.7;}
 function button(label:string,fn:()=>void,parent=el('#panel-actions'),disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>fn();if(parent.id==='panel-actions'&&(/に戻る$/.test(label)||label==='戻る')){b.classList.add('menu-back');parent.append(b);}else{const back=parent.querySelector('.menu-back');if(back)parent.insertBefore(b,back);else parent.append(b);}return b;}
-function panel(name:string,text:string,full=false){clearInput();clearMessage();mode='menu';syncControls();el('#controls').hidden=true;el('#panel').hidden=false;el('#panel').classList.toggle('full-page',full);el('#panel').querySelector('.book-legend')?.remove();el('#panel-title').textContent=name;el('#panel-title').hidden=false;el('#panel').classList.remove('kanji-detail-page','spell-detail-page','binding-page','notebook-page');el('#panel').querySelector('.page-status')?.remove();el('#panel-body').textContent=text;el('#panel-actions').replaceChildren();}
+function panel(name:string,text:string,full=false){clearInput();clearMessage();mode='menu';syncControls();el('#controls').hidden=true;el('#panel').hidden=false;el('#panel').classList.toggle('full-page',full);el('#panel').querySelector('.book-legend')?.remove();el('#panel-title').textContent=name;el('#panel-title').hidden=false;el('#panel').classList.remove('kanji-detail-page','spell-detail-page','binding-page','notebook-page','book-menu','explore-spells');el('#panel').querySelector('.page-status')?.remove();el('#panel-body').textContent=text;el('#panel-actions').replaceChildren();}
 function refreshParty(){for(const [i,id]of (['w','s'] as const).entries()){const p=ensureParty(state)[id],a=el('#party').querySelectorAll('article')[i];renderJiryoku(a.querySelector('div span')!,p.current,maximum(p),p.base,'字力 ');a.querySelector<HTMLElement>('.bar i')!.style.width=(p.current/maximum(p)*100)+'%';renderAttributes(a.querySelector('.attributes')!,state,id);}}
 function explore(){syncGates(state);clearInput();clearMessage();mode='explore';syncControls();el('#controls').hidden=false;el('#panel').hidden=true;el('#title-screen').hidden=true;refreshParty();}
 function persist(){syncGates(state);const error=save(state);if(error)notify(error,true);return error;}
@@ -66,13 +67,13 @@ function puzzlePrompt(puzzle:MagicPuzzle,text=puzzle.description){
 }
 function puzzleSpells(puzzle:MagicPuzzle){
  if(!magicPuzzleReady(state,puzzle)||journey(state)[puzzle.completed]){puzzlePrompt(puzzle);return;}
- panel('まほう','');renderSpellList(el('#panel-body'),state,journey(state).spells,id=>{
+ panel('まほう','');el('#panel').classList.add('explore-spells');renderSpellList(el('#panel-body'),state,journey(state).spells,id=>{
   if(paused||mode!=='menu')return;
   const spell=tutorialData.spells.find(s=>s.id===id)!;if(spellUnavailable(state,spell))return;
   const mastery=state.learning?.[spell.id]?.mastery??1;
   trace({id:spell.id,type:'magic',prompt:spell.answer.prompt,answer:spell.name,characters:spell.answer.expected_characters,spellId:spell.id,fixedKana:spell.name.includes('の')},'まほう',()=>castPuzzleSpell(puzzle,spell.id),()=>puzzleSpells(puzzle),()=>{},mastery<=2?'full':mastery<=4?'partial':'none',true);
  },{disabled:spell=>!!spellUnavailable(state,spell)});
- button('戻る',()=>puzzlePrompt(puzzle));
+ button('戻る',()=>puzzlePrompt(puzzle)).classList.add('wafu-button');
 }
 function castPuzzleSpell(puzzle:MagicPuzzle,id:string){
  const spell=tutorialData.spells.find(s=>s.id===id)!;
@@ -112,7 +113,7 @@ function investigate(id:string){if(mode!=='explore'||paused)return;const o=objec
  const isNew=!state.read.includes(id);remember(id);persist();dialog([{name:isNew?'手帳に記録した':o.name,text:o.text}]);if(isNew)receive('record');}
 function spellDetail(id:string){const s=tutorialData.spells.find(s=>s.id===id)!;panel('','',true);el('#panel-title').hidden=true;el('#panel').classList.add('spell-detail-page');renderSpellDetail(el('#panel-body'),state,s);button('練習する',()=>trace({id:s.id,type:'magic',prompt:'「'+s.reading+'」',answer:s.name,characters:s.answer.expected_characters,spellId:s.id,fixedKana:s.name.includes('の')},'まほうの練習',()=>spellDetail(id),()=>spellDetail(id)));button('まほうに戻る',spells);}
 function spells(){panel('まほう','',true);renderSpellList(el('#panel-body'),state,journey(state).spells,spellDetail);button('漢字の書に戻る',menu);}
-function menu(){panel('漢字の書','');for(const [n,f] of [['漢字図鑑',book],['まほう',spells],['字力結び',()=>binding()],['封印を解く',recoverySelection],['冒険の手帳',notebook],['セーブ',()=>{if(!persist())notify('漢字の書に記録した');}],['設定',settings],['探索に戻る',explore]] as [string,()=>void][])button(n,f,el('#panel-actions'),n==='封印を解く'&&!Object.values(ensureParty(state)).some(p=>p.sealed.length));}
+function menu(){panel('漢字の書','');el('#panel').classList.add('book-menu');for(const [n,f] of [['漢字図鑑',book],['まほう',spells],['字力結び',()=>binding()],['封印を解く',recoverySelection],['冒険の手帳',notebook],['セーブ',()=>{if(!persist())notify('漢字の書に記録した');}],['設定',settings],['探索に戻る',explore]] as [string,()=>void][])button(n,f,el('#panel-actions'),n==='封印を解く'&&!Object.values(ensureParty(state)).some(p=>p.sealed.length)).classList.add('wafu-button');}
 function partyCard(parent:HTMLElement,id:PersonId){const p=ensureParty(state)[id],card=document.createElement('div');card.className='seal-card';const name=document.createElement('b');name.textContent=(id==='w'?'わたる':'すみれ')+'　';const value=document.createElement('span');renderJiryoku(value,p.current,maximum(p),p.base);name.append(value);const attrs=document.createElement('div');attrs.className='attributes';renderAttributes(attrs,state,id);card.append(name,attrs);parent.append(card);return card;}
 function kanjiDetail(char:string){const i=questionData.items.find(i=>i.character===char)!;panel('','',true);el('#panel-title').hidden=true;el('#panel').classList.add('kanji-detail-page');renderKanjiDetail(el('#panel-body'),i,state,questionData.items.slice(0,150).some(i=>i.character===char)?3:1);button('練習する',()=>trace({id:'practice-'+char,type:'write',prompt:practicePrompt(char,i.questions.find(q=>q.type==='write')!.prompt),answer:char,character:char},'漢字の練習',()=>kanjiDetail(char),()=>kanjiDetail(char)),el('#panel-actions'),!(char in DATA));button('漢字図鑑に戻る',book);}
 function book(){panel('漢字図鑑','',true);renderBook(el('#panel-body'),state,journey(state).registered,bookView,kanjiDetail);button('漢字の書に戻る',menu);}

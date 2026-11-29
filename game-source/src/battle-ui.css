@@ -1,3 +1,6 @@
+@import "./wafu-ui.css";
+@import "./spell-selection.css";
+
 /* Development battle UI. Exploration, recovery and practice keep their layout. */
 #app.in-battle #scene {
   flex: 0 0 65%;
@@ -289,13 +292,13 @@
   box-shadow: none;
   padding: 0 24px 12px;
   color: #292b21;
-  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-family: var(--wafu-font);
   background:
-    url("./assets/battle-answer/action-band.webp") top / 100% var(--action-band) no-repeat,
+    var(--wafu-band) top / 100% var(--action-band) no-repeat,
     url("./assets/battle-answer/prompt-band.webp") center var(--action-band) / 100% var(--prompt-band) no-repeat,
-    url("./assets/battle-answer/ink-edge-left.webp") left bottom / 82px calc(100% - var(--action-band) - var(--prompt-band)) no-repeat,
-    url("./assets/battle-answer/ink-edge-right.webp") right bottom / 100px calc(100% - var(--action-band) - var(--prompt-band)) no-repeat,
-    url("./assets/battle-answer/paper.webp") center / cover no-repeat #f2eadb;
+    var(--wafu-ink-left) left bottom / 82px calc(100% - var(--action-band) - var(--prompt-band)) no-repeat,
+    var(--wafu-ink-right) right bottom / 100px calc(100% - var(--action-band) - var(--prompt-band)) no-repeat,
+    var(--wafu-paper) center / cover no-repeat var(--wafu-paper-color);
 }
 
 #app.in-battle #battle-ui:has(#quiz-panel:not([hidden])) {
@@ -362,7 +365,7 @@
 }
 
 #app.in-battle #quiz-panel #quiz-finish {
-  --button-art: url("./assets/battle-answer/action.webp");
+  --button-art: var(--wafu-button-frame);
   top: 5px;
   right: 19px;
   width: 186px;
@@ -411,13 +414,13 @@
 #app.in-battle #battle-commands button,
 #app.in-battle #quiz-panel #answer-options button,
 #app.in-battle #quiz-panel :is(#ink-erase, #quiz-unknown) {
-  background: #fff5df;
+  background: var(--wafu-face);
   border: 8px solid #223b54;
-  border-image: url("./assets/battle-answer/action.webp") 32 49 / 8px / 0 stretch;
-  color: #142b42;
+  border-image: var(--wafu-button-frame) 32 49 / 8px / 0 stretch;
+  color: var(--wafu-text);
   font-family: inherit;
   text-shadow: none;
-  box-shadow: 0 3px 7px #10233155;
+  box-shadow: var(--wafu-shadow);
 }
 
 #app.in-battle #quiz-panel :is(#ink-erase, #quiz-unknown) {
@@ -436,20 +439,20 @@
 #app.in-battle #quiz-panel :is(#ink-erase, #quiz-unknown):disabled {
   opacity: 1;
   filter: none;
-  background: #e5e1d7;
-  color: #56606a;
+  background: var(--wafu-disabled-face);
+  color: var(--wafu-disabled-text);
   box-shadow: none;
 }
 
 #app.in-battle #battle-commands button:focus,
 #app.in-battle #quiz-panel #answer-options button:focus-visible {
-  outline: 4px solid #267585;
+  outline: 4px solid var(--wafu-focus);
   outline-offset: 2px;
 }
 
 #app.in-battle #battle-commands button:enabled:active,
 #app.in-battle #quiz-panel :is(#answer-options button, #ink-erase, #quiz-unknown):enabled:active {
-  background: #dec899;
+  background: var(--wafu-pressed);
   box-shadow: inset 0 3px 6px #342b2766;
   filter: brightness(.93);
 }
@@ -485,69 +488,6 @@
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding: 8px 64px;
-}
-
-#app.in-battle .battle-spell-scroll .spell-group {
-  margin: 0 0 14px;
-}
-
-#app.in-battle .battle-spell-scroll .spell-group:last-child {
-  margin-bottom: 0;
-}
-
-#app.in-battle .battle-spell-scroll h3 {
-  margin: 0 0 6px;
-  padding: 0 0 4px;
-  border-color: #9a8972;
-  color: #223b54;
-  font-size: 24px;
-  line-height: 1.25;
-}
-
-#app.in-battle .battle-spell-scroll .spell-cards {
-  gap: 10px 16px;
-}
-
-#app.in-battle #battle-commands .spell-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto;
-  align-content: center;
-  gap: 2px 12px;
-  width: 100%;
-  min-width: 0;
-  min-height: 74px;
-  padding: 7px 18px;
-  text-align: left;
-}
-
-#app.in-battle .battle-spell-scroll .spell-name {
-  font-size: 30px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-#app.in-battle .battle-spell-scroll .attribute-symbol {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  min-width: 35px;
-  padding: 2px 5px;
-  border: 1px solid #86745b;
-  border-radius: 4px;
-  background: #e9dcc1;
-  color: #223b54;
-  font-size: 23px;
-}
-
-#app.in-battle .battle-spell-scroll .attribute-symbol.sealed::after {
-  color: #8c3028;
-}
-
-#app.in-battle .battle-spell-scroll .spell-unavailable {
-  grid-column: 1;
-  font-size: 18px;
-  line-height: 1.2;
 }
 
 #app.in-battle .battle-spell-footer {

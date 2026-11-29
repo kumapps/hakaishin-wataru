@@ -1,0 +1,85 @@
+#app #controls,
+#app #panel:is(.book-menu, .explore-spells) {
+  --heading-height: 56px;
+  border: 0;
+  border-radius: 0;
+  background:
+    var(--wafu-band) top / 100% var(--heading-height) no-repeat,
+    var(--wafu-ink-left) left bottom / 82px calc(100% - var(--heading-height)) no-repeat,
+    var(--wafu-ink-right) right bottom / 100px calc(100% - var(--heading-height)) no-repeat,
+    var(--wafu-paper) center / cover no-repeat var(--wafu-paper-color);
+  color: var(--wafu-text);
+  font-family: var(--wafu-font);
+}
+
+#app #controls {
+  --heading-height: 0px;
+  padding-inline: var(--wafu-button-inset);
+}
+
+/* Retain the original stick and gauges, with an opaque backing for party text. */
+#app #controls #party article {
+  background: #fff5dfee;
+  border-color: #86745b;
+  color: var(--wafu-text);
+}
+
+#app #controls #party .attribute-symbol {
+  color: var(--wafu-navy);
+}
+
+#app #controls #party .sealed::after,
+#app #controls #party .reduced {
+  color: #8c3028;
+}
+
+#app #controls #menu-open {
+  min-height: var(--wafu-button-height);
+  padding: 6px 18px;
+}
+
+#app #panel:is(.book-menu, .explore-spells) {
+  padding: 0 var(--wafu-button-inset) 18px;
+}
+
+#app #panel:is(.book-menu, .explore-spells) #panel-title {
+  min-height: var(--heading-height);
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 64px;
+  color: var(--wafu-cream);
+  font-size: 30px;
+}
+
+#app #panel.book-menu #panel-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wafu-button-gap);
+  margin-bottom: 14px;
+}
+
+#app #panel:is(.book-menu, .explore-spells) #panel-actions button {
+  min-width: 0;
+  height: auto;
+  min-height: var(--wafu-button-height);
+  padding: 6px 18px;
+  font-size: 28px;
+}
+
+#app #panel.explore-spells #panel-body {
+  display: block;
+  padding: 8px 4px;
+  overscroll-behavior: contain;
+}
+
+#app #panel.explore-spells #panel-actions {
+  margin-top: 10px;
+}
+
+#app #panel.explore-spells #panel-actions button {
+  justify-self: end;
+  width: 184px;
+  min-height: 60px;
+  font-size: 25px;
+}
